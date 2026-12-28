@@ -8,7 +8,7 @@ import sys
 import textwrap
 import time
 
-sys.path.insert(0, "/opt/crux-os")
+sys.path.insert(0, "/opt/neverender")
 
 from core.ai_copilot import AICopilot
 from core.alerts import AlertRouter
@@ -19,9 +19,11 @@ from core.ssh_guard import SSHGuard
 from core.system import SystemCore
 from core.themes import ThemeManager, THEMES
 from core.plugin_loader import PluginManager
+import platform
 from core.launcher import AppLauncher
+from core.tabs_v11 import ExtraTabsMixin
 
-ROOT = "/opt/crux-os"
+ROOT = "/opt/neverender"
 AUTO_LOG = os.path.join(ROOT, "data", "auto.log")
 SPARK_CHARS = "▁▂▃▄▅▆▇█"
 
@@ -32,7 +34,7 @@ def fmt_bytes(n):
             return f"{n:5.1f}{unit}"
         n /= 1024
 
-class CommandDashboard:
+class CommandDashboard(ExtraTabsMixin):
     def __init__(self):
         self.store = EventStore()
         self.router = AlertRouter(self.store)
@@ -50,6 +52,7 @@ class CommandDashboard:
         self.theme_cursor = self.themes.current_idx
 
         self.active_tab = "matrix"
+        self.init_v11_tabs()
         self.filter_idx = 0
         self.scroll_offset = 0
         self.selected_panel = 1
@@ -167,7 +170,7 @@ class CommandDashboard:
         print("=== CRUX//OS KALI 2026.4 LAB VM (session: kali-vm | 2048M KVM) ===")
         print("=== Press Ctrl+B then D to detach & keep Kali running. ===")
         try:
-            subprocess.run(["/opt/crux-os/bin/kali-vm", "start"])
+            subprocess.run(["/opt/neverender/bin/kali-vm", "start"])
         except Exception as e:
             print(f"Failed to launch kali-vm: {e}")
             time.sleep(2)
@@ -234,7 +237,7 @@ class CommandDashboard:
             return [
                 f"Kali VM State : {'RUNNING (tmux: kali-vm)' if running else 'STOPPED (press [K] to boot)'}",
                 "Resources     : 2 vCPUs (host KVM) | 2048 MiB RAM cap",
-                "Disk Overlay  : /opt/crux-os/vms/kali/kali-work.qcow2",
+                "Disk Overlay  : /opt/neverender/vms/kali/kali-work.qcow2",
                 "Loopback SSH  : 127.0.0.1:2222 (run 'kali ssh')",
             ]
         if panel_id == 7:
@@ -250,7 +253,7 @@ class CommandDashboard:
             "",
             f"  Posture     : {posture} (press [A] on Matrix to acknowledge alerts)",
             f"  AI Co-Pilot : {self.copilot.current_mode['label']} ({'UNLOCKED' if self.copilot.unlocked else 'LOCKED'})",
-            f"  AI Memories : {len(self.copilot.memories_db)} facts in /opt/crux-os/data/ai-memory.json",
+            f"  AI Memories : {len(self.copilot.memories_db)} facts in /opt/neverender/data/ai-memory.json",
             "  Hotkeys     : [Arrows/1-8] Select | [D] Details | [G] Root Tmux | [K] Kali VM | [TAB] AI",
             "",
             *self.plugins.get_all_details(),
@@ -265,7 +268,7 @@ class CommandDashboard:
 
         self.draw_box(
             stdscr, by, bx, box_h, box_w,
-            "CRUX//OS APP LAUNCHER  //  [↑/↓] Select  [ENTER] Launch",
+            "NEVERENDER APP LAUNCHER  //  [↑/↓] Select  [ENTER] Launch",
             right_tag="char4life Wayland / TUI",
             focused=True,
         )
@@ -303,7 +306,7 @@ class CommandDashboard:
         )
         self.safe(
             stdscr, by + 1, bx + 2,
-            f"Saved profile for '{self.themes.device_id}' in /opt/crux-os/data/themes.json:",
+            f"Saved profile for '{self.themes.device_id}' in /opt/neverender/data/themes.json:",
             curses.color_pair(2), width=box_w - 4,
         )
         for idx, t in enumerate(THEMES):
@@ -485,7 +488,7 @@ class CommandDashboard:
             ai_lock = "UNLOCKED" if self.copilot.unlocked else "LOCKED"
             code_st = "READY" if self.launcher.is_installed(self.launcher.apps[0]) else "INSTALLING"
             ff_st = "READY" if self.launcher.is_installed(self.launcher.apps[1]) else "MISSING"
-            plug_summary = ", ".join(self.plugins.status_lines) if self.plugins.status_lines else "none (/opt/crux-os/plugins)"
+            plug_summary = ", ".join(self.plugins.status_lines) if self.plugins.status_lines else "none (/opt/neverender/plugins)"
             ai_txt_st = "CUSTOM (ai.txt)" if os.path.exists("/home/char4life/Downloads/ai.txt") else "DEFAULT"
 
             self.draw_box(stdscr, bot_y, bx2, bot_h, half_w, "08 // SYSTEM & OPS", f"SEL:0{sel} | [L] APPS", focused=(sel == 8))
@@ -508,9 +511,9 @@ class CommandDashboard:
                 else:
                     extra_idx = idx - len(ops) - 1
                     extras = [
-                        f"HOST NODE   : {os.uname().nodename} ({os.uname().machine})  |  Firewall: nftables DROP",
+                        f"HOST NODE   : {platform.node()} ({platform.machine()})  |  Firewall: nftables DROP",
                         f"GRAFANA URL : http://127.0.0.1:3000  |  VictoriaMetrics: {sys_data['vm_health']}",
-                        "EVENT STORE : /opt/crux-os/data/security-events.jsonl (Auto-Persisted)",
+                        "EVENT STORE : /opt/neverender/data/security-events.jsonl (Auto-Persisted)",
                     ]
                     if extra_idx < len(extras):
                         self.safe(stdscr, bot_y + 1 + idx, bx2 + 2, extras[extra_idx], curses.color_pair(2), width=half_w - 4)
@@ -527,7 +530,7 @@ class CommandDashboard:
         if self.copilot.busy:
             self.spinner_idx += 1
 
-        self.draw_box(stdscr, chat_y, 1, chat_h, usable_w, "CRUX//AI CO-PILOT  //  [Ctrl+E / F2] UNLOCK/MODE", right_tag=right_tag, focused=True)
+        self.draw_box(stdscr, chat_y, 1, chat_h, usable_w, "NEVERENDER // AI CO-PILOT  //  [Ctrl+E / F2] UNLOCK/MODE", right_tag=right_tag, focused=True)
 
         wrap_w = max(20, usable_w - 6)
         rendered = []
@@ -536,7 +539,7 @@ class CommandDashboard:
             if role == "user":
                 prefix, attr = f"[{ts}] YOU > ", curses.color_pair(1) | curses.A_BOLD
             elif role == "ai":
-                prefix, attr = f"[{ts}] CRUX//AI > ", curses.color_pair(3)
+                prefix, attr = f"[{ts}] NEVERENDER//AI > ", curses.color_pair(3)
             elif role == "prompt_exec":
                 prefix, attr = f"[{ts}] ACTION > ", curses.color_pair(4) | curses.A_BOLD
             elif role == "exec":
@@ -598,7 +601,7 @@ class CommandDashboard:
         curses.use_default_colors()
         self.themes.apply()
 
-        self.emit("SYS [INFO] NEVERENDER v6 Command Center online")
+        self.emit("SYS [INFO] NEVERENDER v1.1.0 Command Center online")
 
         while True:
             h, w = stdscr.getmaxyx()
@@ -622,7 +625,7 @@ class CommandDashboard:
 
             stdscr.erase()
             usable_w = max(10, w - 2)
-            node = os.uname().nodename.upper()
+            node = platform.node().upper()
             uptime = sys_data.get("uptime", "unknown")
             clock = datetime.now().strftime("%H:%M:%S")
             posture, p_color = self.store.get_posture()
@@ -636,8 +639,12 @@ class CommandDashboard:
 
             tab1_attr = (curses.color_pair(1) | curses.A_REVERSE | curses.A_BOLD) if self.active_tab == "matrix" else curses.color_pair(2)
             tab2_attr = (curses.color_pair(3) | curses.A_REVERSE | curses.A_BOLD) if self.active_tab == "ai" else curses.color_pair(2)
-            self.safe(stdscr, 1, 27, " [1] MATRIX ", tab1_attr)
-            self.safe(stdscr, 1, 40, " [2] AI CO-PILOT ", tab2_attr)
+            tab3_attr = (curses.color_pair(4) | curses.A_REVERSE | curses.A_BOLD) if self.active_tab == "processes" else curses.color_pair(2)
+            tab4_attr = (curses.color_pair(6) | curses.A_REVERSE | curses.A_BOLD) if self.active_tab == "plugins" else curses.color_pair(2)
+            self.safe(stdscr, 1, 26, " [1] MATRIX ", tab1_attr)
+            self.safe(stdscr, 1, 39, " [2] AI ", tab2_attr)
+            self.safe(stdscr, 1, 48, " [3] PROCESSES ", tab3_attr)
+            self.safe(stdscr, 1, 64, " [4] PLUGINS ", tab4_attr)
             self.safe(stdscr, 2, 27, f"DEV: {self.themes.device_id} [{self.themes.current_theme['name']}]  |  UP: {uptime}  |  {clock}", curses.color_pair(2))
 
             self.safe(stdscr, 1, max(3, w - len(posture_tag) - 3), posture_tag, curses.color_pair(p_color) | curses.A_REVERSE | curses.A_BOLD)
@@ -647,10 +654,16 @@ class CommandDashboard:
 
             if self.active_tab == "matrix":
                 self.draw_matrix_view(stdscr, h, w, usable_w, sys_data, net_data)
-                keys_bar = " [D/ESC] Close  [↑/↓] Scroll  [G] Tmux  [K] Kali  [Q] Quit " if self.detail_panel else " [Arrows] Panel  [D] Details  [L] Apps  [G] Tmux  [K] Kali  [T] Theme  [TAB] AI  [F] Filter  [A] Ack  [C] Clear  [Q] Quit "
-            else:
+                keys_bar = " [D/ESC] Close  [↑/↓] Scroll  [G] Tmux  [K] Kali  [Q] Quit " if self.detail_panel else " [1-4/TAB] Tabs  [Arrows] Panel  [D] Details  [L] Apps  [T] Theme  [A] Ack  [Q] Quit "
+            elif self.active_tab == "ai":
                 self.draw_ai_view(stdscr, h, w, usable_w, sys_data, net_data)
-                keys_bar = " [TAB] Matrix  [Ctrl+E/F2] Unlock/Mode  [Ctrl+K] Lock  [Y/N] Confirm  [Ctrl+L] Clear  [ESC] Quit "
+                keys_bar = " [TAB] Next Tab  [Ctrl+E/F2] Unlock/Mode  [Ctrl+K] Lock  [Y/N] Confirm  [Ctrl+L] Clear  [ESC] Quit "
+            elif self.active_tab == "processes":
+                self.draw_processes_view(stdscr, h, w, usable_w)
+                keys_bar = " [1-4/TAB] Tabs  [↑/↓] Select Process  [S] Sort CPU/RAM  [X] Terminate  [Q] Quit "
+            else:
+                self.draw_plugins_view(stdscr, h, w, usable_w)
+                keys_bar = " [1-4/TAB] Tabs  [↑/↓] Select Plugin  [ENTER/T] Run Plugin  [R] Reload  [N] New Sample  [Q] Quit "
 
             self.safe(stdscr, h - 1, 1, keys_bar, curses.color_pair(1) | curses.A_REVERSE, width=usable_w)
             stdscr.refresh()
@@ -661,7 +674,20 @@ class CommandDashboard:
                     time.sleep(0.1)
                     continue
                 if key == 9:
-                    self.active_tab = "ai" if self.active_tab == "matrix" else "matrix"
+                    order = ["matrix", "ai", "processes", "plugins"]
+                    self.active_tab = order[(order.index(self.active_tab) + 1) % len(order)]
+                    break
+                if self.active_tab != "ai" and key in (ord("1"), ord("2"), ord("3"), ord("4")):
+                    self.active_tab = {"1": "matrix", "2": "ai", "3": "processes", "4": "plugins"}[chr(key)]
+                    break
+                if self.active_tab in ("processes", "plugins"):
+                    if key in (ord("q"), ord("Q")) and not getattr(self, "proc_confirm_kill", None):
+                        self.emit("SYS [INFO] command_center stopped")
+                        return
+                    if self.active_tab == "processes":
+                        self.handle_processes_key(key)
+                    else:
+                        self.handle_plugins_key(key)
                     break
                 if self.active_tab == "matrix":
                     if key in (ord("q"), ord("Q")):

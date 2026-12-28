@@ -5,14 +5,14 @@ REPO_DIR="/home/char4life/Neverender"
 SRC_DIR="/opt/neverender"
 STAGE_DIR="/var/tmp/neverender-release-stage"
 DIST_DIR="$REPO_DIR/dist"
-VERSION="v1.0.3"
+VERSION="v1.1.0"
 
 rm -rf "$STAGE_DIR" "$DIST_DIR"
 mkdir -p "$STAGE_DIR/app/bin" "$STAGE_DIR/app/core" "$STAGE_DIR/app/data" "$STAGE_DIR/app/plugins" "$STAGE_DIR/app/secrets" "$DIST_DIR"
 
 # 1. Copy core application files
 cp -a "$SRC_DIR/bin/command_center.py" "$STAGE_DIR/app/bin/"
-for f in ai_copilot.py alerts.py audit_watch.py events.py __init__.py launcher.py netwatch.py plugin_loader.py ssh_guard.py system.py themes.py; do
+for f in ai_copilot.py alerts.py audit_watch.py events.py __init__.py launcher.py netwatch.py plugin_loader.py ssh_guard.py system.py themes.py tabs_v11.py; do
     cp -a "$SRC_DIR/core/$f" "$STAGE_DIR/app/core/"
 done
 cp -a "$REPO_DIR/Other/system_cross.py" "$STAGE_DIR/app/core/system.py"
