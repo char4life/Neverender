@@ -11,9 +11,9 @@ Neverender gives you a full-screen, keyboard-driven curses HUD for live system t
 The installer automatically provisions Python (if missing), sets up an isolated virtual environment, installs all dependencies (`psutil`, `windows-curses`), configures your system `PATH`, and registers the global `neverender` command.
 
 1. Download the release `.zip` for your OS from the [**Releases**](https://github.com) page:
-   - **Windows:** `Neverender-v1.0.1-windows-x64.zip` -> Extract and double-click **`install.bat`**
-   - **macOS:** `Neverender-v1.0.1-macos-universal.zip` -> Extract and double-click **`install.command`** (or run `./install.sh`)
-   - **Linux:** `Neverender-v1.0.1-linux-x64.zip` -> Extract and run **`./install.sh`**
+   - **Windows:** `Neverender-v1.0.2-windows-x64.zip` -> Extract and double-click **`install.bat`**
+   - **macOS:** `Neverender-v1.0.2-macos-universal.zip` -> Extract and double-click **`install.command`** (or run `./install.sh`)
+   - **Linux:** `Neverender-v1.0.2-linux-x64.zip` -> Extract and run **`./install.sh`**
 2. Open a new terminal window and launch Neverender:
    ```bash
    neverender
