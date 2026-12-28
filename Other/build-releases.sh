@@ -5,7 +5,7 @@ REPO_DIR="/home/char4life/Neverender"
 SRC_DIR="/opt/neverender"
 STAGE_DIR="/var/tmp/neverender-release-stage"
 DIST_DIR="$REPO_DIR/dist"
-VERSION="v1.0.2"
+VERSION="v1.0.3"
 
 rm -rf "$STAGE_DIR" "$DIST_DIR"
 mkdir -p "$STAGE_DIR/app/bin" "$STAGE_DIR/app/core" "$STAGE_DIR/app/data" "$STAGE_DIR/app/plugins" "$STAGE_DIR/app/secrets" "$DIST_DIR"
@@ -77,11 +77,17 @@ sys_text = sys_text.replace(
 )
 sys_file.write_text(sys_text, encoding="utf-8")
 
-for mod_name, cls_method in [("ssh_guard.py", "    def poll(self):"), ("audit_watch.py", "    def poll(self):"), ("netwatch.py", "    def poll(self):")]:
+for mod_name in ("ssh_guard.py", "audit_watch.py"):
     p = stage / "core" / mod_name
     t = p.read_text(encoding="utf-8")
-    t = t.replace(cls_method, f"{cls_method}\n        if OS_NAME != 'Linux':\n            return []")
+    t = t.replace("    def poll(self):", "    def poll(self):\n        if OS_NAME != 'Linux':\n            return []")
     p.write_text(t, encoding="utf-8")
+
+nw_file = stage / "core" / "netwatch.py"
+nw_helper = Path("/home/char4life/Neverender/Other/netwatch_cross.py").read_text(encoding="utf-8")
+nw_text = nw_file.read_text(encoding="utf-8") + "\n\n" + nw_helper
+nw_text = nw_text.replace("    def poll(self):", "    def poll(self):\n        if OS_NAME != 'Linux':\n            return _cross_platform_poll(self)", 1)
+nw_file.write_text(nw_text, encoding="utf-8")
 PY
 
 # 4. Full-Stack Python Installer (creates isolated venv, installs all packages, wires PATH)
