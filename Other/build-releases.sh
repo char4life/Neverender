@@ -5,7 +5,7 @@ REPO_DIR="/home/char4life/Neverender"
 SRC_DIR="/opt/neverender"
 STAGE_DIR="/var/tmp/neverender-release-stage"
 DIST_DIR="$REPO_DIR/dist"
-VERSION="v1.1.1"
+VERSION="v1.2.0"
 
 rm -rf "$STAGE_DIR" "$DIST_DIR"
 mkdir -p "$STAGE_DIR/app/bin" "$STAGE_DIR/app/core" "$STAGE_DIR/app/data" "$STAGE_DIR/app/plugins" "$STAGE_DIR/app/secrets" "$DIST_DIR"
@@ -16,6 +16,8 @@ for f in ai_copilot.py alerts.py audit_watch.py events.py __init__.py launcher.p
     cp -a "$SRC_DIR/core/$f" "$STAGE_DIR/app/core/"
 done
 cp -a "$REPO_DIR/Other/system_cross.py" "$STAGE_DIR/app/core/system.py"
+cp -a "$REPO_DIR/Other/launcher_cross.py" "$STAGE_DIR/app/core/launcher.py"
+cp -a "$REPO_DIR/Other/default_plugins/"*.py "$STAGE_DIR/app/plugins/" 2>/dev/null || true
 
 # 2. Cross-platform home & OS helper
 cat <<'PY' > "$STAGE_DIR/app/core/compat.py"
@@ -47,7 +49,7 @@ from pathlib import Path
 stage = Path("/var/tmp/neverender-release-stage/app")
 
 for py_file in list((stage / "bin").glob("*.py")) + list((stage / "core").glob("*.py")):
-    if py_file.name in ("compat.py", "system.py"):
+    if py_file.name in ("compat.py", "system.py", "launcher.py"):
         continue
     text = py_file.read_text(encoding="utf-8")
 

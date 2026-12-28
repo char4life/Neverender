@@ -261,34 +261,42 @@ class CommandDashboard(ExtraTabsMixin):
 
     def draw_launch_modal(self, stdscr, h, w, usable_w):
         apps = self.launcher.apps
-        box_w = min(74, usable_w - 4)
-        box_h = len(apps) + 7
+        total = len(apps)
+        box_w = min(82, usable_w - 4)
+        max_visible = max(4, h - 12)
+        visible_count = min(total, max_visible)
+        box_h = visible_count + 6
         bx = max(2, (w - box_w) // 2)
         by = max(4, (h - box_h) // 2)
 
+        scroll = getattr(self, "launch_scroll", 0)
+        if self.launch_cursor < scroll:
+            scroll = self.launch_cursor
+        elif self.launch_cursor >= scroll + visible_count:
+            scroll = self.launch_cursor - visible_count + 1
+        self.launch_scroll = scroll
+
+        end_idx = min(total, scroll + visible_count)
+        tag = f" {scroll + 1}-{end_idx} of {total} APPS "
         self.draw_box(
             stdscr, by, bx, box_h, box_w,
-            "NEVERENDER APP LAUNCHER  //  [↑/↓] Select  [ENTER] Launch",
-            right_tag="char4life Wayland / TUI",
+            "NEVERENDER UNIVERSAL LAUNCHER  //  [↑/↓] Scroll  [ENTER] Launch",
+            right_tag=tag,
             focused=True,
         )
-        self.safe(
-            stdscr, by + 1, bx + 2,
-            "GUI apps launch cleanly on KDE Wayland as 'char4life' (never root):",
-            curses.color_pair(2), width=box_w - 4,
-        )
-        for idx, app in enumerate(apps):
+        for row_i, idx in enumerate(range(scroll, end_idx)):
+            app = apps[idx]
             selected = (idx == self.launch_cursor)
             installed = self.launcher.is_installed(app)
             marker = "▸" if selected else " "
-            st = "[READY]" if installed else "[NOT INSTALLED]"
-            row_txt = f" {marker} {app['name']:<24} {st:<16} {app['desc']}"
+            st = "[READY]" if installed else "[MISSING]"
+            row_txt = f" {marker} {app['name']:<26} {st:<10} {app['desc']}"
             attr = (curses.color_pair(1) | curses.A_REVERSE | curses.A_BOLD) if selected else curses.color_pair(3 if installed else 6)
-            self.safe(stdscr, by + 3 + idx, bx + 2, row_txt, attr, width=box_w - 4)
+            self.safe(stdscr, by + 2 + row_i, bx + 2, row_txt, attr, width=box_w - 4)
 
         self.safe(
             stdscr, by + box_h - 2, bx + 2,
-            "[ENTER] Launch App   |   [ESC / L] Close Launcher",
+            "[↑/↓] Browse All Apps  |  [ENTER] Launch  |  [ESC / L] Close",
             curses.color_pair(4), width=box_w - 4,
         )
 
@@ -601,7 +609,7 @@ class CommandDashboard(ExtraTabsMixin):
         curses.use_default_colors()
         self.themes.apply()
 
-        self.emit("SYS [INFO] NEVERENDER v1.1.0 Command Center online")
+        self.emit("SYS [INFO] NEVERENDER v1.2.0 Command Center online")
 
         while True:
             h, w = stdscr.getmaxyx()
