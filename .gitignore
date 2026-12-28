@@ -1,0 +1,11 @@
+__pycache__/
+*.py[cod]
+*.bak
+*.backup
+.gemini_key
+.ai_auth.json
+security-events.jsonl
+ai-memory.json
+*.qcow2
+*.7z
+dist/

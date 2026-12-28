@@ -1,0 +1,9 @@
+# Neverender GitHub Push Checklist
+# 1. Create a new repo named 'Neverender' on GitHub.
+# 2. Run inside /home/char4life/Neverender:
+#      git init
+#      git add .
+#      git commit -m "Initial Neverender architecture"
+#      git branch -M main
+#      git remote add origin https://github.com<YOUR_USERNAME>/Neverender.git
+#      git push -u origin main
