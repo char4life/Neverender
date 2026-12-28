@@ -6,6 +6,21 @@ Neverender gives you a full-screen, keyboard-driven curses HUD for live system t
 
 ---
 
+## One-Click Full Installation (No Manual Setup Required)
+
+The installer automatically provisions Python (if missing), sets up an isolated virtual environment, installs all dependencies (`psutil`, `windows-curses`), configures your system `PATH`, and registers the global `neverender` command.
+
+1. Download the release `.zip` for your OS from the [**Releases**](https://github.com) page:
+   - **Windows:** `Neverender-v1.0-windows-x64.zip` -> Extract and double-click **`install.bat`**
+   - **macOS:** `Neverender-v1.0-macos-universal.zip` -> Extract and double-click **`install.command`** (or run `./install.sh`)
+   - **Linux:** `Neverender-v1.0-linux-x64.zip` -> Extract and run **`./install.sh`**
+2. Open a new terminal window and launch Neverender:
+   ```bash
+   neverender
+   ```
+
+---
+
 ## Features
 
 - **Unified Tactical HUD (`command_center.py`):** Real-time CPU, memory, disk, network, and posture telemetry in a responsive terminal interface.
@@ -16,26 +31,7 @@ Neverender gives you a full-screen, keyboard-driven curses HUD for live system t
   - **EventStore & AlertRouter:** Persistent JSONL event logging with cooldown deduplication and posture scoring.
 - **Built-In AI Co-Pilot (`AI/`):** Interactive assistant with persistent local memory (`ai-memory.json`) and configurable execution safety modes.
 - **Plugin System (`plugins/`):** Drop-in Python modules loaded and polled dynamically at runtime.
-- **Dynamic Themes:** Multiple high-contrast terminal color schemes (`CYBER-CYAN`, `GENTOO-VIOLET`, and more) saved per device.
-
----
-
-## Quick Install (Linux, macOS, Windows)
-
-1. Go to the [**Releases**](https://github.com) page and download the archive for your OS:
-   - **Linux:** `Neverender-v1.0-linux-x64.zip`
-   - **macOS:** `Neverender-v1.0-macos-universal.zip`
-   - **Windows:** `Neverender-v1.0-windows-x64.zip`
-2. Extract the `.zip` archive and open a terminal inside the extracted folder.
-3. Run the unified cross-platform installer:
-   ```bash
-   python3 install.py
-   ```
-   *(On Windows, use `py install.py` if `python3` is not mapped.)*
-4. Launch Neverender:
-   ```bash
-   neverender
-   ```
+- **Dynamic Themes:** High-contrast terminal color schemes saved per device.
 
 ---
 
@@ -49,11 +45,3 @@ Neverender/
 ├── Other/         # Cross-platform release packager & OS utility scripts
 └── README.md
 ```
-
----
-
-## Requirements
-
-- **Python 3.10+**
-- **`psutil`** (installed automatically by `install.py`)
-- **`windows-curses`** on Windows (installed automatically by `install.py`)
