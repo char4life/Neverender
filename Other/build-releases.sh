@@ -5,7 +5,7 @@ REPO_DIR="/home/char4life/Neverender"
 SRC_DIR="/opt/neverender"
 STAGE_DIR="/var/tmp/neverender-release-stage"
 DIST_DIR="$REPO_DIR/dist"
-VERSION="v1.1.0"
+VERSION="v1.1.1"
 
 rm -rf "$STAGE_DIR" "$DIST_DIR"
 mkdir -p "$STAGE_DIR/app/bin" "$STAGE_DIR/app/core" "$STAGE_DIR/app/data" "$STAGE_DIR/app/plugins" "$STAGE_DIR/app/secrets" "$DIST_DIR"
